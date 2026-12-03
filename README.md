@@ -391,7 +391,11 @@ Boiler, Fans, Light/Features, Sensors+Levelling) — read that before
       wrong constants mean a plausible-looking but wrong reading, not
       an obvious failure. Measuring the sender's actual resistance at a
       known room temperature (repo owner has the hardware) would let
-      this be calibrated properly instead of guessed.
+      this be calibrated properly instead of guessed. The sender's
+      resistance is exposed to HA as "Outside NTC resistance"
+      (diagnostic) for exactly that: two temperature/resistance pairs
+      (cold / warm) are enough to derive B and R25. The ADC reading is
+      smoothed (16 samples, 60 s moving average).
 - [x] **HA entity_ids confirmed by the repo owner** against their real
       `womolin_controller` MQTT integration - `climate.*_truma_room`/
       `_water` and `switch.*_activate_room_heater`/`_water_heater` were

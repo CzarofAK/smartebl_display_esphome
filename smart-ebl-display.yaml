@@ -812,11 +812,29 @@ sensor:
   #     same pin (add that resistor if the old panel's circuit doesn't
   #     already have one in-line) - swap to UPSTREAM if it's wired the
   #     other way around.
+  #
+  # Smoothing: a long, unshielded sender cable makes the raw reading
+  # jump by 2-3 degC between updates (seen on the reference vehicle).
+  # 16 conversions per reading plus a 60 s moving average bring that
+  # down to ~0.1 degC, still published every 30 s.
+  #
+  # Calibration help: the sender's resistance is exposed to Home
+  # Assistant as "Outside NTC resistance" (diagnostic). Take two
+  # readings at known temperatures (cold / warm, measured at the
+  # sender), note the resistance each time and derive the real
+  # B constant and R25 for the `ntc` block below from those two pairs.
   - platform: adc
     id: adc_temp_outside
     pin: GPIO22
     attenuation: 12db
-    update_interval: 30s
+    samples: 16                  # average 16 conversions per reading
+    update_interval: 10s
+    filters:
+      # 60 s moving average, published every 30 s (same rate as before)
+      - sliding_window_moving_average:
+          window_size: 6
+          send_every: 3
+          send_first_at: 1
 
   - platform: resistance
     id: r_temp_outside
@@ -824,6 +842,10 @@ sensor:
     configuration: DOWNSTREAM
     resistor: 10kOhm
     reference_voltage: 3.3V
+    # Exposed for the calibration (see above), diagnostic only
+    name: "Outside NTC resistance"
+    entity_category: diagnostic
+    accuracy_decimals: 0
 
   - platform: ntc
     id: s_temp_outside
